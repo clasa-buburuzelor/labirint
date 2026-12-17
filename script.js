@@ -44,6 +44,10 @@ const CONFETTI = (document.body.dataset.confetti || "🎉 ⭐ 🐞 🌸 🎈 ✨
 const SOUND = document.body.dataset.sound || "fanfare"; // "fanfare" or "jingle"
 const hintEl = document.querySelector(".play .hint");
 const HINT = hintEl ? hintEl.textContent : "";
+const GIFT = document.body.dataset.gift || "🎁";
+const [GIFT_ONE, GIFT_MANY] = (document.body.dataset.giftNames || "cadou cadouri").split(" ");
+const GOAL_NAME = document.body.dataset.goalName || "brad";
+const CHAMPION_HINT = document.body.dataset.championHint || HINT;
 
 // DFS
 function generateMaze() {
@@ -118,7 +122,7 @@ function drawMaze() {
   gifts.forEach((g) => {
     g.el = document.createElement("div");
     g.el.className = "child gift";
-    g.el.textContent = "🎁";
+    g.el.textContent = GIFT;
     g.el.style.width = 100 / COLS + "%";
     g.el.style.height = 100 / ROWS + "%";
     placeAt(g.el, g.x, g.y);
@@ -214,10 +218,10 @@ function placeGifts(count) {
 function updateGifts() {
   if (!giftTotal) return;
 
-  levelEl.textContent = levelText() + "   🎁 " + (giftTotal - gifts.length) + "/" + giftTotal;
+  levelEl.textContent = levelText() + "   " + GIFT + " " + (giftTotal - gifts.length) + "/" + giftTotal;
   goalEl.classList.toggle("locked", gifts.length > 0);
 
-  if (!gifts.length && hintEl) hintEl.textContent = "Ai toate cadourile! Acum du-te la brad 🎄";
+  if (!gifts.length && hintEl) hintEl.textContent = "Bravo! Acum du-te la " + GOAL_NAME + " " + GOAL;
 }
 
 /** Bubu reached the goal too early: the goal shakes and the hint says why. */
@@ -228,7 +232,7 @@ function nudgeGoal() {
   goalEl.classList.add("shake");
 
   if (hintEl)
-    hintEl.textContent = "Mai ai de adunat " + gifts.length + " " + (gifts.length === 1 ? "cadou" : "cadouri") + " 🎁";
+    hintEl.textContent = "Mai ai de adunat " + gifts.length + " " + (gifts.length === 1 ? GIFT_ONE : GIFT_MANY) + " " + GIFT;
 }
 
 function giftSound() {
@@ -477,7 +481,7 @@ function startLevel() {
   winEl.hidden = true;
   nextEl.hidden = true;
   levelEl.textContent = levelText();
-  if (hintEl) hintEl.textContent = HINT;
+  if (hintEl) hintEl.textContent = champion ? CHAMPION_HINT : HINT;
 
   generateMaze();
   gifts = placeGifts(LEVELS[levelIndex].gifts);
