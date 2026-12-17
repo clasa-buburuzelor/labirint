@@ -304,28 +304,30 @@ h1 {
   font-weight: 800;
   font-size: 1.5rem;
   color: #fff;
-  background: linear-gradient(135deg, #ff477e, #ff7043);
+  background: #e53935;
   border: 3px solid #fff;
   border-radius: 999px;
   padding: 8px 30px;
-  box-shadow: 0 6px 0 #b52b52;
+  box-shadow: 0 6px 0 #8e1c1a;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .again:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 0 #b52b52;
+  box-shadow: 0 8px 0 #8e1c1a;
 }
 
 .again:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #b52b52;
+  box-shadow: 0 2px 0 #8e1c1a;
 }
 
-/* "Next level" is green, like a go signal (beats the theme colors too) */
+/* Buttons have one solid color each (no gradients), so the teacher can
+   say "press the red button" / "press the green button".
+   "Next level" is green, like a go signal (beats the theme colors too) */
 .win .again.next {
-  background: linear-gradient(135deg, #4cd964, #1f9d3a);
+  background: #1f9d3a;
   box-shadow: 0 6px 0 #146b27;
 }
 
@@ -375,7 +377,7 @@ h1 {
   font-size: clamp(1.1rem, 3.5vw, 1.5rem);
   font-weight: 800;
   color: #254b8a;
-  background: linear-gradient(135deg, #fff, #fff4b8);
+  background: #fff8d6;
   border: 3px solid #fff;
   border-radius: 999px;
   box-shadow: 0 4px 0 #e6b93d;
@@ -424,7 +426,7 @@ h1 {
   padding: 20px 16px;
   color: var(--ink);
   text-decoration: none;
-  background: linear-gradient(160deg, #fff, #fff6c9);
+  background: #fff8d6;
   border: 5px solid var(--grass-dark);
   border-radius: 22px;
   box-shadow: 0 8px 0 #1f6a2a, 0 12px 24px rgba(28, 88, 45, 0.2);
@@ -442,7 +444,7 @@ h1 {
 }
 
 .menu-card-winter {
-  background: linear-gradient(160deg, #fff, #dff3ff);
+  background: #e8f5ff;
   border-color: #3a7bd5;
   box-shadow: 0 8px 0 #24518f, 0 12px 24px rgba(36, 81, 143, 0.25);
 }
@@ -523,7 +525,7 @@ body.theme-winter {
 }
 
 .theme-winter .level {
-  background: linear-gradient(135deg, #fff, #e3f2fd);
+  background: #e8f5ff;
   box-shadow: 0 4px 0 #7fb3e8;
 }
 
@@ -540,19 +542,6 @@ body.theme-winter {
 
 .theme-winter .win-card h2 {
   text-shadow: 3px 3px 0 #e53935;
-}
-
-.theme-winter .again {
-  background: linear-gradient(135deg, #e53935, #2e7d32);
-  box-shadow: 0 6px 0 #8e1c1a;
-}
-
-.theme-winter .again:hover {
-  box-shadow: 0 8px 0 #8e1c1a;
-}
-
-.theme-winter .again:active {
-  box-shadow: 0 2px 0 #8e1c1a;
 }
 
 /* falling snow
