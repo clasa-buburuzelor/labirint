@@ -1,13 +1,11 @@
 "use strict";
 
-const LEVELS = [
-  { cols: 3, rows: 3 },
-  { cols: 4, rows: 4 },
-  { cols: 5, rows: 5 },
-  { cols: 6, rows: 6 },
-  { cols: 8, rows: 8 },
-  { cols: 10, rows: 10 },
-];
+// Per-page levels (set via data-* attributes on <body>):
+//   data-levels="6 8 10"  maze sizes, one per level
+//   data-gifts="1 1 2"    gifts to collect on each level before the goal counts
+const SIZES = (document.body.dataset.levels || "3 4 5 6 8 10").split(" ").map(Number);
+const GIFTS = (document.body.dataset.gifts || "").split(" ").filter(Boolean).map(Number);
+const LEVELS = SIZES.map((n, i) => ({ cols: n, rows: n, gifts: GIFTS[i] || 0 }));
 
 let levelIndex = 0;
 let COLS = LEVELS[0].cols;
@@ -22,6 +20,9 @@ const nextEl = document.getElementById("next");
 let cells = [];
 let player = { x: 0, y: 0 };
 let ladybugEl = null;
+let goalEl = null;
+let gifts = []; // { x, y, el } still to collect
+let giftTotal = 0;
 let finished = false;
 let audioCtx = null;
 
@@ -29,6 +30,8 @@ let audioCtx = null;
 const GOAL = document.body.dataset.goal || "🖥️";
 const CONFETTI = (document.body.dataset.confetti || "🎉 ⭐ 🐞 🌸 🎈 ✨").split(" ");
 const SOUND = document.body.dataset.sound || "fanfare"; // "fanfare" or "jingle"
+const hintEl = document.querySelector(".play .hint");
+const HINT = hintEl ? hintEl.textContent : "";
 
 // DFS
 function generateMaze() {
@@ -98,6 +101,18 @@ function drawMaze() {
   child.style.height = 100 / ROWS + "%";
   placeAt(child, COLS - 1, ROWS - 1);
   mazeEl.appendChild(child);
+  goalEl = child;
+
+  gifts.forEach((g) => {
+    g.el = document.createElement("div");
+    g.el.className = "child gift";
+    g.el.textContent = "🎁";
+    g.el.style.width = 100 / COLS + "%";
+    g.el.style.height = 100 / ROWS + "%";
+    placeAt(g.el, g.x, g.y);
+    mazeEl.appendChild(g.el);
+  });
+  updateGifts();
 
   ladybugEl = document.createElement("div");
   ladybugEl.className = "ladybug";
@@ -137,8 +152,96 @@ function move(dir) {
   
   blip(520 + player.x * 30 + player.y * 30);
   
-  if (player.x === COLS - 1 && player.y === ROWS - 1)
-    finishLevel();
+  const gift = gifts.find((g) => g.x === player.x && g.y === player.y);
+
+  if (gift) {
+    gifts = gifts.filter((g) => g !== gift);
+    gift.el.remove();
+    giftSound();
+    updateGifts();
+  }
+
+  if (player.x === COLS - 1 && player.y === ROWS - 1) {
+    if (gifts.length) nudgeGoal();
+    else finishLevel();
+  }
+}
+
+// Gifts sit in dead ends (cells with one way out), so reaching them means
+// exploring side paths and coming back: harder than just finding the goal.
+function placeGifts(count) {
+  const deadEnds = [];
+
+  for (let y = 0; y < ROWS; y++)
+    for (let x = 0; x < COLS; x++) {
+      const c = cells[y][x];
+      const walls = ["n", "e", "s", "w"].filter((d) => c[d]).length;
+      const isStart = x === 0 && y === 0;
+      const isGoal = x === COLS - 1 && y === ROWS - 1;
+
+      if (walls === 3 && !isStart && !isGoal) deadEnds.push({ x, y });
+    }
+
+  // shuffle, then prefer gifts that are not next to each other
+  deadEnds.sort(() => Math.random() - 0.5);
+  const picked = [];
+  const minGap = Math.max(2, Math.floor(COLS / 3));
+
+  for (const d of deadEnds) {
+    if (picked.length === count) break;
+    if (picked.every((p) => Math.abs(p.x - d.x) + Math.abs(p.y - d.y) >= minGap)) picked.push(d);
+  }
+  for (const d of deadEnds) {
+    if (picked.length === count) break;
+    if (!picked.includes(d)) picked.push(d);
+  }
+
+  return picked;
+}
+
+function updateGifts() {
+  if (!giftTotal) return;
+
+  levelEl.textContent = levelText() + "   🎁 " + (giftTotal - gifts.length) + "/" + giftTotal;
+  goalEl.classList.toggle("locked", gifts.length > 0);
+
+  if (!gifts.length && hintEl) hintEl.textContent = "Ai toate cadourile! Acum du-te la brad 🎄";
+}
+
+/** Bubu reached the goal too early: the goal shakes and the hint says why. */
+function nudgeGoal() {
+  blip(160);
+  goalEl.classList.remove("shake");
+  void goalEl.offsetWidth; // restart the animation
+  goalEl.classList.add("shake");
+
+  if (hintEl)
+    hintEl.textContent = "Mai ai de adunat " + gifts.length + " " + (gifts.length === 1 ? "cadou" : "cadouri") + " 🎁";
+}
+
+function giftSound() {
+  const ctx = getCtx();
+
+  if (!ctx) return;
+
+  if (SOUND === "jingle") {
+    jingle(ctx, ctx.currentTime + 0.01, ctx.destination, true);
+    jingle(ctx, ctx.currentTime + 0.14, ctx.destination, false);
+    return;
+  }
+
+  [784, 1047].forEach((f, i) => {
+    const t = ctx.currentTime + i * 0.1;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  });
 }
 
 document.addEventListener("keydown", (e) => {
@@ -338,6 +441,11 @@ function finishLevel() {
   }
 }
 
+function levelText() {
+  return "Nivelul " + (levelIndex + 1) + " din " + LEVELS.length + "  " +
+    "⭐".repeat(levelIndex + 1) + "☆".repeat(LEVELS.length - levelIndex - 1);
+}
+
 function startLevel() {
   COLS = LEVELS[levelIndex].cols;
   ROWS = LEVELS[levelIndex].rows;
@@ -346,11 +454,12 @@ function startLevel() {
   player = { x: 0, y: 0 };
   winEl.hidden = true;
   nextEl.hidden = true;
-  levelEl.textContent =
-    "Nivelul " + (levelIndex + 1) + " din " + LEVELS.length + "  " +
-    "⭐".repeat(levelIndex + 1) + "☆".repeat(LEVELS.length - levelIndex - 1);
+  levelEl.textContent = levelText();
+  if (hintEl) hintEl.textContent = HINT;
 
   generateMaze();
+  gifts = placeGifts(LEVELS[levelIndex].gifts);
+  giftTotal = gifts.length;
 
   drawMaze();
 }

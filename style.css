@@ -191,6 +191,25 @@ h1 {
   animation: wave 1.2s ease-in-out infinite;
 }
 
+/* clasa I: the goal waits, faded, until every gift is collected */
+.child.locked {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.child.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-12%) rotate(-8deg); }
+  40%, 80% { transform: translateX(12%) rotate(8deg); }
+}
+
+.gift {
+  animation-duration: 1.6s;
+}
+
 @keyframes wave {
   50% {
     transform: translateY(-6%) rotate(-6deg);
