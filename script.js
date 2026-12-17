@@ -4,7 +4,8 @@
 //   data-levels="6 8 10"  maze sizes, one per level
 //   data-gifts="1 1 2"    gifts to collect on each level before the goal counts
 //   data-champion-levels / data-champion-gifts: the same, for the extra
-//     "Provocare pentru campioni" offered on the final screen (optional)
+//     challenges that the green "Mai departe" button on the final screen
+//     starts, to keep the fastest children busy (optional)
 function levelSet(sizes, gifts) {
   const n = (sizes || "").split(" ").filter(Boolean).map(Number);
   const g = (gifts || "").split(" ").filter(Boolean).map(Number);
@@ -432,7 +433,6 @@ function win() {
 
   if (champEl) {
     champEl.hidden = !CHAMPION_LEVELS.length;
-    champEl.textContent = champion ? "Încă o provocare 🏆" : "Provocare pentru campioni 🏆";
   }
   
   playWinSound();
