@@ -3,9 +3,18 @@
 // Per-page levels (set via data-* attributes on <body>):
 //   data-levels="6 8 10"  maze sizes, one per level
 //   data-gifts="1 1 2"    gifts to collect on each level before the goal counts
-const SIZES = (document.body.dataset.levels || "3 4 5 6 8 10").split(" ").map(Number);
-const GIFTS = (document.body.dataset.gifts || "").split(" ").filter(Boolean).map(Number);
-const LEVELS = SIZES.map((n, i) => ({ cols: n, rows: n, gifts: GIFTS[i] || 0 }));
+//   data-champion-levels / data-champion-gifts: the same, for the extra
+//     "Provocare pentru campioni" offered on the final screen (optional)
+function levelSet(sizes, gifts) {
+  const n = (sizes || "").split(" ").filter(Boolean).map(Number);
+  const g = (gifts || "").split(" ").filter(Boolean).map(Number);
+  return n.map((size, i) => ({ cols: size, rows: size, gifts: g[i] || 0 }));
+}
+
+const NORMAL_LEVELS = levelSet(document.body.dataset.levels || "3 4 5 6 8 10", document.body.dataset.gifts);
+const CHAMPION_LEVELS = levelSet(document.body.dataset.championLevels, document.body.dataset.championGifts);
+let LEVELS = NORMAL_LEVELS;
+let champion = false;
 
 let levelIndex = 0;
 let COLS = LEVELS[0].cols;
@@ -13,6 +22,9 @@ let ROWS = LEVELS[0].rows;
 
 const mazeEl = document.getElementById("maze");
 const winEl = document.getElementById("win");
+const winTitleEl = winEl.querySelector("h2");
+const WIN_TITLE = winTitleEl.textContent;
+const champEl = document.getElementById("champ");
 const confettiEl = document.getElementById("confetti");
 const levelEl = document.getElementById("level");
 const nextEl = document.getElementById("next");
@@ -412,6 +424,12 @@ function win() {
   finished = true;
 
   winEl.hidden = false;
+  winTitleEl.textContent = champion ? "Ești campion! 🏆" : WIN_TITLE;
+
+  if (champEl) {
+    champEl.hidden = !CHAMPION_LEVELS.length;
+    champEl.textContent = champion ? "Încă o provocare 🏆" : "Provocare pentru campioni 🏆";
+  }
   
   playWinSound();
   
@@ -442,6 +460,10 @@ function finishLevel() {
 }
 
 function levelText() {
+  if (champion)
+    return "🏆 Provocarea " + (levelIndex + 1) + " din " + LEVELS.length + "  " +
+      "🏆".repeat(levelIndex + 1) + "☆".repeat(LEVELS.length - levelIndex - 1);
+
   return "Nivelul " + (levelIndex + 1) + " din " + LEVELS.length + "  " +
     "⭐".repeat(levelIndex + 1) + "☆".repeat(LEVELS.length - levelIndex - 1);
 }
@@ -472,8 +494,19 @@ document.getElementById("go-next").addEventListener("click", () => {
 
 document.getElementById("again").addEventListener("click", () => {
   levelIndex = 0;
+  champion = false;
+  LEVELS = NORMAL_LEVELS;
 
   startLevel();
 });
+
+if (champEl)
+  champEl.addEventListener("click", () => {
+    levelIndex = 0;
+    champion = true;
+    LEVELS = CHAMPION_LEVELS;
+
+    startLevel();
+  });
 
 startLevel();

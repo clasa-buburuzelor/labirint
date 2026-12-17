@@ -337,6 +337,32 @@ h1 {
   box-shadow: 0 2px 0 #146b27;
 }
 
+.win-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+}
+
+/* "Provocare pentru campioni" is gold, like a trophy */
+.win .again.champ {
+  color: #5a3b00;
+  background: linear-gradient(135deg, #ffe066, #ffb300);
+  box-shadow: 0 6px 0 #b37400;
+}
+
+.win .again.champ:hover {
+  box-shadow: 0 8px 0 #b37400;
+}
+
+.win .again.champ:active {
+  box-shadow: 0 2px 0 #b37400;
+}
+
+.win .again.champ[hidden] {
+  display: none;
+}
+
 .confetti {
   position: absolute;
   inset: 0;
